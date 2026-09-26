@@ -11,7 +11,6 @@ RUN apk add --no-cache ca-certificates tzdata && \
     mkdir -p /var/log/pinger
 WORKDIR /app
 COPY --from=builder /out/pinger /app/pinger
-COPY config.json /app/config.json
-RUN adduser -D -H -u 10001 appuser && chown -R appuser /app /var/log/pinger
-USER appuser
+RUN adduser -D -H -u 10001 pingeruser && chown -R pingeruser /app /var/log/pinger
+USER pingeruser
 ENTRYPOINT ["/app/pinger"]
