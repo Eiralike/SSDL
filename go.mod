@@ -1,4 +1,4 @@
-module SSDL
+module pinger
 
 go 1.22
 
