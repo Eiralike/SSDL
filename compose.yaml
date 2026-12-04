@@ -10,12 +10,14 @@ services:
     shm_size: 128mb
     volumes:
     - ./pgdata:/var/lib/postgresql/
+    - ./init:/docker-entrypoint-initdb.d:ro
     ports:
     - "5432:5432"
     environment:
       POSTGRES_USER: ${POSTGRES_USER}
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
       POSTGRES_HOST_AUTH_METHOD: scram-sha-256
+      POSTGRES_DB: ${POSTGRES_DB}   
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER}"]
       interval: 5s
@@ -38,3 +40,13 @@ services:
       - .env
     volumes:
       - ./pinger_logs:/var/log/pinger
+  shopapp:
+    build: { context: ., dockerfile: dockerfile.shop }
+    image: shopapp:1.0.0
+    depends_on:
+      db: { condition: service_healthy }
+    env_file: [.env]
+    volumes:
+      - ./shopapp_logs:/var/log/shopapp
+    stdin_open: true
+    tty: true

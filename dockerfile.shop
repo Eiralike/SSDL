@@ -1,0 +1,17 @@
+# ---------- build ----------
+FROM golang:1.26-alpine AS builder
+WORKDIR /src
+COPY go.mod go.sum ./
+RUN go mod download
+COPY . .
+RUN CGO_ENABLED=0 go build -trimpath -ldflags="-s -w" -o /out/shopapp .
+
+# ---------- runtime ----------
+FROM alpine:3.20
+RUN apk add --no-cache ca-certificates tzdata && mkdir -p /var/log/shopapp
+WORKDIR /app
+COPY --from=builder /out/shopapp /app/shopapp
+COPY config.json /app/config.json
+RUN adduser -D -H -u 10001 shopuser && chown -R shopuser /app /var/log/shopapp
+USER shopuser
+ENTRYPOINT ["/app/shopapp"]
